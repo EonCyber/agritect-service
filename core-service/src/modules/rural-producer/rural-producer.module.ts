@@ -22,6 +22,10 @@ import { DeleteRuralProducerCommandHandler } from './app/commands/delete-rural-p
 import { AddPlantingCommandHandler } from './app/commands/add-planting.handler';
 import { RemovePlantingCommandHandler } from './app/commands/remove-planting.handler';
 import {
+  CreateCropCommandHandler,
+  CROP_REPOSITORY,
+} from './app/commands/create-crop.handler';
+import {
   GetRuralProducerQueryHandler,
   RURAL_PRODUCER_READ,
 } from './app/queries/get-rural-producer.handler';
@@ -49,6 +53,7 @@ import { UpdateRuralProducerConsumer } from './adapters/in/messaging/update-rura
 import { DeleteRuralProducerConsumer } from './adapters/in/messaging/delete-rural-producer.consumer';
 import { AddPlantingConsumer } from './adapters/in/messaging/add-planting.consumer';
 import { RemovePlantingConsumer } from './adapters/in/messaging/remove-planting.consumer';
+import { CreateCropConsumer } from './adapters/in/messaging/create-crop.consumer';
 import { GetRuralProducerConsumer } from './adapters/in/messaging/get-rural-producer.consumer';
 import { ListRuralProducersConsumer } from './adapters/in/messaging/list-rural-producers.consumer';
 import { GetDashboardMetricsConsumer } from './adapters/in/messaging/get-dashboard-metrics.consumer';
@@ -66,6 +71,7 @@ const commandHandlers = [
   DeleteRuralProducerCommandHandler,
   AddPlantingCommandHandler,
   RemovePlantingCommandHandler,
+  CreateCropCommandHandler,
 ];
 
 const queryHandlers = [
@@ -86,6 +92,7 @@ const commandConsumers = [
   DeleteRuralProducerConsumer,
   AddPlantingConsumer,
   RemovePlantingConsumer,
+  CreateCropConsumer,
 ];
 
 const queryConsumers = [
@@ -119,6 +126,7 @@ const queryConsumers = [
     RuralProducerReadAdapter,
     { provide: RURAL_PRODUCER_READ, useExisting: RuralProducerReadAdapter },
     CropRepositoryAdapter,
+    { provide: CROP_REPOSITORY, useExisting: CropRepositoryAdapter },
     HarvestSeasonRepositoryAdapter,
     DashboardReadAdapter,
     { provide: DASHBOARD_READ, useExisting: DashboardReadAdapter },

@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger, BadRequestException } from '@nestjs/common'
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom, map, tap } from 'rxjs';
 import { AddPlantingPayloadDto } from '../models/messaging-dtos/add-planting-payload.dto';
+import { CreateCropPayloadDto } from '../models/messaging-dtos/create-crop-payload.dto';
 import { CreateRuralProducerPayloadDto } from '../models/messaging-dtos/create-rural-producer-payload.dto';
 import { CreateUserPayloadDto } from '../models/messaging-dtos/create-user-payload.dto';
 import { DeleteRuralProducerPayloadDto } from '../models/messaging-dtos/delete-rural-producer-payload.dto';
@@ -112,6 +113,10 @@ export class NatsPublisherService {
 
   removePlanting(payload: RemovePlantingPayloadDto): Promise<CommandExecutionResultDto> {
     return this.send<CommandExecutionResultDto>(NatsSubjects.REMOVE_PLANTING, payload);
+  }
+
+  createCrop(payload: CreateCropPayloadDto): Promise<CommandExecutionResultDto> {
+    return this.send<CommandExecutionResultDto>(NatsSubjects.CREATE_CROP, payload);
   }
 
   // ─── Queries ─────────────────────────────────────────────────────────────────

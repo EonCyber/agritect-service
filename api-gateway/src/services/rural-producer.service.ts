@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { AddPlantingPayloadDto } from '../models/messaging-dtos/add-planting-payload.dto';
+import { CreateCropPayloadDto } from '../models/messaging-dtos/create-crop-payload.dto';
 import { CreateRuralProducerPayloadDto } from '../models/messaging-dtos/create-rural-producer-payload.dto';
 import { DeleteRuralProducerPayloadDto } from '../models/messaging-dtos/delete-rural-producer-payload.dto';
 import { GetProcessStatusPayloadDto } from '../models/messaging-dtos/get-process-status-payload.dto';
@@ -92,6 +93,13 @@ export class RuralProducerService {
     payload.harvestSeasonId = harvestSeasonId;
 
     return this.publish(() => this.publisher.removePlanting(payload), 'removePlanting');
+  }
+
+  async createCrop(name: string): Promise<CommandExecutionResultDto> {
+    const payload = new CreateCropPayloadDto();
+    payload.name = name;
+
+    return this.publish(() => this.publisher.createCrop(payload), 'createCrop');
   }
 
   // ─── Queries ─────────────────────────────────────────────────────────────────

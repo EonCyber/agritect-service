@@ -7,6 +7,7 @@ export const NatsSubjects = {
   DELETE_RURAL_PRODUCER: 'rural-producer.delete',
   ADD_PLANTING: 'rural-producer.planting.add',
   REMOVE_PLANTING: 'rural-producer.planting.remove',
+  CREATE_CROP: 'rural-producer.crop.create',
 
   // Queries
   GET_RURAL_PRODUCER: 'rural-producer.get',
@@ -28,6 +29,6 @@ export const NatsSubjects = {
   VALIDATE_USER: 'user.validate',
 
   // Reference data
-  LIST_CROPS: 'crop.list',
-  LIST_HARVEST_SEASONS: 'harvest-season.list',
+  LIST_CROPS: 'rural-producer.crop.list',
+  LIST_HARVEST_SEASONS: 'rural-producer.harvest-season.list',
 } as const;

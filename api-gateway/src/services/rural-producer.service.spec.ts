@@ -30,6 +30,7 @@ const mockPublisher = {
   deleteRuralProducer: jest.fn(),
   addPlanting: jest.fn(),
   removePlanting: jest.fn(),
+  createCrop: jest.fn(),
   getRuralProducer: jest.fn(),
   listRuralProducers: jest.fn(),
   getProcessStatus: jest.fn(),
@@ -157,6 +158,19 @@ describe('RuralProducerService', () => {
           harvestSeasonId: 'season-1',
         }),
       );
+    });
+  });
+
+  describe('createCrop()', () => {
+    it('calls publisher with crop name', async () => {
+      mockPublisher.createCrop.mockResolvedValue(cmdResult);
+
+      const result = await service.createCrop('Soja');
+
+      expect(mockPublisher.createCrop).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'Soja' }),
+      );
+      expect(result).toEqual(cmdResult);
     });
   });
 
