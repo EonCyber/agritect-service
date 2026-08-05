@@ -31,6 +31,7 @@ import { LandUseResultDto } from '../models/results-dtos/land-use-result.dto';
 import { ListRuralProducersResultDto } from '../models/results-dtos/list-rural-producers-result.dto';
 import { RuralProducerService } from '../services/rural-producer.service';
 import { AddPlantingRequestDto } from './dto/add-planting-request.dto';
+import { CreateCropRequestDto } from './dto/create-crop-request.dto';
 import { CreateRuralProducerRequestDto } from './dto/create-rural-producer-request.dto';
 import { RemovePlantingRequestDto } from './dto/remove-planting-request.dto';
 import { UpdateRuralProducerRequestDto } from './dto/update-rural-producer-request.dto';
@@ -131,6 +132,18 @@ export class RuralController {
       dto.cropId,
       dto.harvestSeasonId,
     );
+  }
+
+  @Post('crop')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({ summary: 'Create a crop in the catalog (async command)' })
+  @ApiBody({ type: CreateCropRequestDto })
+  @ApiResponse({ status: 202, description: 'Command accepted', type: CommandExecutionResultDto })
+  @ApiResponse({ status: 400, description: 'Validation error' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 500, description: 'Internal server error' })
+  createCrop(@Body() dto: CreateCropRequestDto): Promise<CommandExecutionResultDto> {
+    return this.ruralProducerService.createCrop(dto.name);
   }
 
   // ─── Queries ─────────────────────────────────────────────────────────────────

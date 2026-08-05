@@ -13,6 +13,7 @@ import { LandUseResultDto } from '../models/results-dtos/land-use-result.dto';
 import { ListRuralProducersResultDto } from '../models/results-dtos/list-rural-producers-result.dto';
 import { RuralProducerService } from '../services/rural-producer.service';
 import { AddPlantingRequestDto } from './dto/add-planting-request.dto';
+import { CreateCropRequestDto } from './dto/create-crop-request.dto';
 import { CreateRuralProducerRequestDto } from './dto/create-rural-producer-request.dto';
 import { RemovePlantingRequestDto } from './dto/remove-planting-request.dto';
 import { UpdateRuralProducerRequestDto } from './dto/update-rural-producer-request.dto';
@@ -30,6 +31,7 @@ const mockService = {
   deleteRuralProducer: jest.fn(),
   addPlanting: jest.fn(),
   removePlanting: jest.fn(),
+  createCrop: jest.fn(),
   getRuralProducer: jest.fn(),
   listRuralProducers: jest.fn(),
   getDashboardMetrics: jest.fn(),
@@ -126,6 +128,18 @@ describe('RuralController', () => {
       const result = await controller.removePlanting('prod-1', dto);
 
       expect(mockService.removePlanting).toHaveBeenCalledWith('prod-1', 'f-1', 'c-1', 'h-1');
+      expect(result).toEqual(cmdResult);
+    });
+  });
+
+  describe('createCrop()', () => {
+    it('delegates to service with crop name', async () => {
+      mockService.createCrop.mockResolvedValue(cmdResult);
+      const dto: CreateCropRequestDto = { name: 'Soja' };
+
+      const result = await controller.createCrop(dto);
+
+      expect(mockService.createCrop).toHaveBeenCalledWith('Soja');
       expect(result).toEqual(cmdResult);
     });
   });

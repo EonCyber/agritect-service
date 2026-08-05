@@ -63,4 +63,9 @@ export class GetProcessStatusPayloadDto {
   processId!: string;
 }
 
+export class CreateCropPayloadDto {
+  @ApiProperty({ description: 'Nome da cultura agrícola (mínimo 2 caracteres)' })
+  name!: string;
+}
+
 export class EmptyPayloadDto {}
