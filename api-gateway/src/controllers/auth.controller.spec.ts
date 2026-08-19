@@ -52,7 +52,12 @@ describe('AuthController', () => {
       const result = await controller.signUp(dto);
 
       expect(mockAuthService.signUp).toHaveBeenCalledTimes(1);
-      expect(mockAuthService.signUp).toHaveBeenCalledWith(dto.username, dto.email, dto.password);
+      expect(mockAuthService.signUp).toHaveBeenCalledWith(
+        dto.username,
+        dto.email,
+        dto.password,
+        dto.roles,
+      );
       expect(result).toEqual(mockAuthResponse);
     });
 

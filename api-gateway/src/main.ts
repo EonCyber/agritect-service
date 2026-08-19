@@ -9,8 +9,20 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api/v1');
 
+  app.enableCors({
+    origin: '*',
+    credentials: true,
+    methods: '*',
+    allowedHeaders: '*',
+  });
+
   app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
+    new ValidationPipe({
+      whitelist: false,
+      forbidNonWhitelisted: false,
+      disableErrorMessages: false,
+      transform: true,
+    }),
   );
 
   const swaggerConfig = new DocumentBuilder()
