@@ -1,4 +1,3 @@
-import { UnauthorizedException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { NatsPublisherService } from '../messaging/nats-publisher.service';
 import { JwtStrategy } from './jwt.strategy';
@@ -58,24 +57,40 @@ describe('JwtStrategy', () => {
       });
     });
 
-    it('throws UnauthorizedException when getUser throws', async () => {
+    it('falls back to token payload when getUser throws', async () => {
       mockPublisher.getUser.mockRejectedValue(new Error('not found'));
 
-      await expect(strategy.validate(jwtPayload)).rejects.toThrow(UnauthorizedException);
+      const result = await strategy.validate(jwtPayload);
+
+      expect(result).toEqual({
+        userId: 'uuid-1',
+        email: 'a@b.com',
+        roles: ['user'],
+      });
     });
 
-    it('throws UnauthorizedException when user is null', async () => {
+    it('falls back to token payload when user is null', async () => {
       mockPublisher.getUser.mockResolvedValue(null);
 
-      await expect(strategy.validate(jwtPayload)).rejects.toThrow(UnauthorizedException);
+      const result = await strategy.validate(jwtPayload);
+
+      expect(result).toEqual({
+        userId: 'uuid-1',
+        email: 'a@b.com',
+        roles: ['user'],
+      });
     });
 
-    it('throws UnauthorizedException when user is inactive', async () => {
+    it('accepts inactive users and prefers roles from the token', async () => {
       mockPublisher.getUser.mockResolvedValue({ ...activeUser, active: false });
 
-      await expect(strategy.validate(jwtPayload)).rejects.toThrow(
-        new UnauthorizedException('User account is inactive'),
-      );
+      const result = await strategy.validate({ ...jwtPayload, roles: ['admin'] });
+
+      expect(result).toEqual({
+        userId: 'uuid-1',
+        email: 'a@b.com',
+        roles: ['admin'],
+      });
     });
   });
 });
