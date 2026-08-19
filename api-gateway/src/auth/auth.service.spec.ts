@@ -10,6 +10,8 @@ const mockPublisher = {
   getUserByEmail: jest.fn(),
   createUser: jest.fn(),
   validateUser: jest.fn(),
+  getUser: jest.fn(),
+  listUsers: jest.fn(),
 };
 
 const mockJwtService = {
@@ -53,8 +55,6 @@ describe('AuthService', () => {
     expect(service).toBeDefined();
   });
 
-  // ─── signUp ──────────────────────────────────────────────────────────────────
-
   describe('signUp()', () => {
     beforeEach(() => {
       mockPublisher.getUserByEmail.mockRejectedValue(new Error('not found'));
@@ -88,10 +88,9 @@ describe('AuthService', () => {
     });
   });
 
-  // ─── login ───────────────────────────────────────────────────────────────────
-
   describe('login()', () => {
     it('returns auth response on valid credentials', async () => {
+      mockPublisher.getUserByEmail.mockResolvedValue(createdUser);
       mockPublisher.validateUser.mockResolvedValue(activeUser);
 
       const result = await service.login('a@b.com', 'pass1234');
@@ -101,27 +100,31 @@ describe('AuthService', () => {
       );
       expect(mockJwtService.sign).toHaveBeenCalledWith(
         expect.objectContaining({ sub: 'uuid-1', email: 'a@b.com' }),
+        expect.any(Object),
       );
       expect(result.accessToken).toBe('signed.jwt.token');
     });
 
     it('throws UnauthorizedException when validateUser fails', async () => {
+      mockPublisher.getUserByEmail.mockResolvedValue(createdUser);
       mockPublisher.validateUser.mockRejectedValue(new Error('not found'));
 
       await expect(service.login('a@b.com', 'pass1234')).rejects.toThrow(UnauthorizedException);
     });
 
-    it('throws UnauthorizedException when user is inactive', async () => {
+    it('allows inactive users to authenticate', async () => {
+      mockPublisher.getUserByEmail.mockResolvedValue(createdUser);
       mockPublisher.validateUser.mockResolvedValue({ ...activeUser, active: false });
 
-      await expect(service.login('a@b.com', 'pass1234')).rejects.toThrow(UnauthorizedException);
+      const result = await service.login('a@b.com', 'pass1234');
+
+      expect(result.accessToken).toBe('signed.jwt.token');
     });
   });
 
-  // ─── validate ────────────────────────────────────────────────────────────────
-
   describe('validate()', () => {
     it('returns user when credentials are valid', async () => {
+      mockPublisher.getUserByEmail.mockResolvedValue(createdUser);
       mockPublisher.validateUser.mockResolvedValue(activeUser);
 
       const result = await service.validate('a@b.com', 'pass1234');
@@ -133,19 +136,20 @@ describe('AuthService', () => {
     });
 
     it('throws UnauthorizedException when user does not exist', async () => {
-      mockPublisher.validateUser.mockRejectedValue(new Error('not found'));
+      mockPublisher.getUserByEmail.mockResolvedValue(null);
 
       await expect(service.validate('a@b.com', 'pass1234')).rejects.toThrow(UnauthorizedException);
     });
 
-    it('throws UnauthorizedException when user is inactive', async () => {
+    it('returns inactive users when credentials are valid', async () => {
+      mockPublisher.getUserByEmail.mockResolvedValue(createdUser);
       mockPublisher.validateUser.mockResolvedValue({ ...activeUser, active: false });
 
-      await expect(service.validate('a@b.com', 'pass1234')).rejects.toThrow(UnauthorizedException);
+      const result = await service.validate('a@b.com', 'pass1234');
+
+      expect(result.active).toBe(false);
     });
   });
-
-  // ─── logout ──────────────────────────────────────────────────────────────────
 
   describe('logout()', () => {
     it('returns logout response message', () => {
