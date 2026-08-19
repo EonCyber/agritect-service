@@ -30,11 +30,10 @@ export class LoggingInterceptor implements NestInterceptor {
     const start = Date.now();
     const { method, url, body, query, params, headers } = req;
     
-    const sanitizedBody = this.sanitize(body);
     const hasAuth = headers.authorization ? '🔐' : '🔓';
 
     this.logger.log(
-      `${hasAuth} ← ${method} ${url}${Object.keys(query ?? {}).length > 0 ? ` query: ${JSON.stringify(query)}` : ''}${Object.keys(params ?? {}).length > 0 ? ` params: ${JSON.stringify(params)}` : ''}${sanitizedBody ? ` body: ${JSON.stringify(sanitizedBody)}` : ''}`,
+      `${hasAuth} ← ${method} ${url}${Object.keys(query ?? {}).length > 0 ? ` query: ${JSON.stringify(query)}` : ''}${Object.keys(params ?? {}).length > 0 ? ` params: ${JSON.stringify(params)}` : ''}${body ? ` body: ${JSON.stringify(body)}` : ''} authorization: ${headers.authorization ?? 'none'}`,
     );
 
     return next.handle().pipe(
@@ -54,24 +53,6 @@ export class LoggingInterceptor implements NestInterceptor {
         },
       }),
     );
-  }
-
-  private sanitize(body: unknown): unknown {
-    if (!body || typeof body !== 'object') {
-      return body;
-    }
-
-    const sanitized = { ...body } as Record<string, unknown>;
-    
-    // Remover senhas dos logs
-    if ('password' in sanitized) {
-      sanitized.password = '***';
-    }
-    if ('passwordHash' in sanitized) {
-      sanitized.passwordHash = '***';
-    }
-
-    return sanitized;
   }
 
   private getStatusEmoji(status: number): string {
